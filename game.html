@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Catch the Cube</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #1e1e2f;
+      color: white;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    #score, #timer {
+      font-size: 1.5em;
+      margin: 5px;
+    }
+
+    #cube {
+      width: 60px;
+      height: 60px;
+      background: #4caf50;
+      position: absolute;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: top 0.2s, left 0.2s;
+    }
+
+    #game-area {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+    }
+
+    #end-screen {
+      position: absolute;
+      top: 40%;
+      text-align: center;
+      display: none;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 1em;
+      margin-top: 10px;
+      background-color: #f44336;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #d32f2f;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎯 Catch the Cube!</h1>
+  <div id="score">Score: 0</div>
+  <div id="timer">Time: 30</div>
+
+  <div id="game-area">
+    <div id="cube"></div>
+
+    <div id="end-screen">
+      <h2 id="final-score">Your Score: 0</h2>
+      <button onclick="startGame()">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    const cube = document.getElementById('cube');
+    const scoreDisplay = document.getElementById('score');
+    const timerDisplay = document.getElementById('timer');
+    const endScreen = document.getElementById('end-screen');
+    const finalScore = document.getElementById('final-score');
+    const gameArea = document.getElementById('game-area');
+
+    let score = 0;
+    let timeLeft = 30;
+    let moveInterval;
+    let countdown;
+
+    function getRandomPosition() {
+      const areaWidth = window.innerWidth - cube.offsetWidth;
+      const areaHeight = window.innerHeight - cube.offsetHeight;
+      const x = Math.floor(Math.random() * areaWidth);
+      const y = Math.floor(Math.random() * areaHeight);
+      return { x, y };
+    }
+
+    function moveCube() {
+      const pos = getRandomPosition();
+      cube.style.left = pos.x + 'px';
+      cube.style.top = pos.y + 'px';
+    }
+
+    cube.addEventListener('click', () => {
+      score++;
+      scoreDisplay.textContent = 'Score: ' + score;
+      moveCube(); // move immediately on click
+    });
+
+    function startGame() {
+      score = 0;
+      timeLeft = 30;
+      scoreDisplay.textContent = 'Score: 0';
+      timerDisplay.textContent = 'Time: 30';
+      endScreen.style.display = 'none';
+      cube.style.display = 'block';
+      moveCube();
+
+      moveInterval = setInterval(moveCube, 1000);
+      countdown = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = 'Time: ' + timeLeft;
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      clearInterval(moveInterval);
+      clearInterval(countdown);
+      cube.style.display = 'none';
+      finalScore.textContent = 'Your Score: ' + score;
+      endScreen.style.display = 'block';
+    }
+
+    // Start game on page load
+    window.onload = startGame;
+  </script>
+</body>
+</html>
